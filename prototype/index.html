@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RECD · ROAR Electrical Components Database</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">RECD</span>
+        <span class="brand-name">ROAR Electrical Components Database</span>
+      </a>
+      <div class="search-wrap">
+        <label class="search">
+          <span class="visually-hidden">Search or filter parts</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+          <input id="search" type="search" autocomplete="off" spellcheck="false"
+            placeholder="Search or filter, e.g. stock>0 AND is:mozz"
+            role="combobox" aria-autocomplete="list" aria-controls="search-suggest" aria-expanded="false">
+        </label>
+        <div class="suggest" id="search-suggest" role="listbox" aria-label="Filter suggestions" hidden></div>
+      </div>
+      <span id="sample-pill" class="pill pill-sample" hidden title="Stock and prices in this prototype are placeholders, not live DigiKey data">Sample data</span>
+      <div class="top-actions">
+        <button type="button" class="top-btn" id="sel-open">Selection <span class="sel-count" id="sel-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="filters-head">
+        <h2>Filters</h2>
+        <button type="button" class="link-btn" id="clear-filters">Clear all</button>
+      </div>
+
+      <section class="facet">
+        <h3>Highlights</h3>
+        <label class="check"><input type="checkbox" id="mozz-only"> <span class="mozz-swatch" aria-hidden="true"></span> Mozz's choice only <span class="count" id="mozz-count"></span></label>
+      </section>
+
+      <section class="facet">
+        <h3>Type</h3>
+        <div id="facet-type"></div>
+      </section>
+
+      <section class="facet">
+        <h3>Project</h3>
+        <div id="facet-project"></div>
+      </section>
+
+      <section class="facet">
+        <h3>Unit price <span class="muted" id="price-qty-note"></span></h3>
+        <div class="price-range">
+          <label><span class="visually-hidden">Minimum</span><input id="price-min" type="number" min="0" step="0.01" placeholder="Min $"></label>
+          <span class="muted">to</span>
+          <label><span class="visually-hidden">Maximum</span><input id="price-max" type="number" min="0" step="0.01" placeholder="Max $"></label>
+        </div>
+      </section>
+
+      <section class="facet">
+        <h3>Availability</h3>
+        <label class="check"><input type="checkbox" id="in-stock"> In stock at DigiKey</label>
+      </section>
+    </aside>
+
+    <main class="results">
+      <div class="toolbar">
+        <button type="button" class="btn filters-toggle" id="filters-toggle" aria-controls="filters" aria-expanded="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11"/></svg>
+          Filters
+        </button>
+        <div class="result-count" id="result-count"></div>
+        <div class="toolbar-controls">
+          <div class="segmented" role="group" aria-label="Group results">
+            <button type="button" data-group="project" aria-pressed="true">By project</button>
+            <button type="button" data-group="none" aria-pressed="false">All parts</button>
+          </div>
+          <button type="button" class="link-btn" id="toggle-all"></button>
+        </div>
+      </div>
+
+      <div class="chips" id="active-chips"></div>
+
+      <div class="table-wrap">
+        <table class="parts" id="parts-table">
+          <thead id="parts-head"></thead>
+          <tbody id="parts-body"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No parts match these filters.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="sel-bar" id="sel-bar" hidden>
+    <div class="sel-bar-inner">
+      <div class="sel-summary" id="sel-summary"></div>
+      <button type="button" class="toggle-btn" id="sel-only" aria-pressed="false">Selected only</button>
+      <div class="sel-actions" id="sel-bar-actions"></div>
+    </div>
+  </div>
+
+  <button type="button" class="help-fab" id="help-open" aria-label="Search tricks" title="Search tricks">?</button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawer-title" role="dialog">
+    <div class="drawer-inner" id="drawer-content"></div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="query.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
