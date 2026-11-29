@@ -1,0 +1,9 @@
+*
+!server/pyproject.toml
+!server/uv.lock
+!server/recd/
+!prototype/index.html
+!prototype/app.js
+!prototype/query.js
+!prototype/style.css
+**/__pycache__
