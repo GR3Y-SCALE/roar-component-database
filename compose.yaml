@@ -1,0 +1,16 @@
+services:
+  recd:
+    build: .
+    image: recd:latest
+    restart: unless-stopped
+    ports:
+      # Local testing: http://127.0.0.1:8080. On the NAS, set RECD_BIND to its Tailscale IP
+      # (e.g. in a .env file next to this one) so the site is only reachable over the tailnet.
+      - "${RECD_BIND:-127.0.0.1}:${RECD_PORT:-8080}:8000"
+    volumes:
+      - recd-data:/data
+      # drop import bundles here, then: docker compose exec recd recd import /import/<bundle>
+      - ./import:/import:ro
+
+volumes:
+  recd-data:

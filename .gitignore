@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.pytest_cache/
+# local database when running from source, and bundles waiting to be imported
+data/
+server/data/
+import/*
+!import/.gitkeep

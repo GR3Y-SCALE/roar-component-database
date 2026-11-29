@@ -1,0 +1,134 @@
+# RECD extractor config for perseus-v3.
+#   python3 extractor/recd_extract.py extractor/perseus-v3.toml -o import/perseus-v3
+#
+# Projects are read from git refs with `git archive`, so the checkout's working tree is never touched.
+# Run `git -C ~/perseus-v3 fetch` first if you want the latest commits.
+
+repo = "~/perseus-v3"
+repo_name = "perseus-v3"
+
+# DigiKey lookups: stock, price breaks, cut-tape PNs, and MPNs the schematics don't have.
+# Credentials stay out of the repo, in the file below (DIGIKEY_CLIENT_ID=... and DIGIKEY_CLIENT_SECRET=...)
+# or in those environment variables. Responses are cached for cache_hours, which spares the
+# 1,000-requests-a-day limit. Skip the lookup with --no-digikey.
+[digikey]
+site = "AU"
+currency = "AUD"
+host = "api.digikey.com"           # sandbox-api.digikey.com serves made-up data (the bundle is then marked sample)
+credentials = "~/.config/recd/digikey.env"
+cache_hours = 12
+
+# Schematic field names that mean the same thing. Matching ignores case, spaces and punctuation.
+[fields]
+mpn = ["MPN", "Manufacturer Part Number", "manufactuer part number", "MP", "Part Number", "Manufacturer_Part_Number"]
+manufacturer = ["Manufacturer", "MF", "Manufacturer_Name"]
+digikey = ["DigiKey", "digikey_part_num", "DigiKey_Part_Number", "DigiKey Part Number", "distributors part number"]
+supplier = ["Supplier"]
+supplier_pn = ["Supplier Part No", "Supplier Part Num", "Supplier Part Number"]
+
+[[project]]
+id = "smol-brain-board"
+name = "Smol Brain Board"
+ref = "origin/feat/smol-brain-v1.1"      # not on main yet
+dir = "hardware/smol-brain-board"
+schematic = "Smol Brain Board.kicad_sch"
+
+[[project]]
+id = "enc-encoder"
+name = "enc-encoder"
+ref = "origin/main"
+dir = "hardware/enc-encoder"
+schematic = "enc-encoder.kicad_sch"
+
+[[project]]
+id = "dc-motor-driver"
+name = "dc-motor-driver"
+ref = "origin/feat/pcb/enc-board-revision-V3R1"   # V3R1, not merged; main has the older revision
+dir = "hardware/dc-motor-driver"
+schematic = "dc-motor-driver.kicad_sch"
+
+[[project]]
+id = "can-splitter"
+name = "CAN Splitter"
+ref = "origin/feat/pcb/m8-can-v2"         # v2; v1 is "M8 CAN Splitter" on feat/pcb/M8-can-daisychain
+dir = "hardware/CAN_Splitter"
+schematic = "CAN_Splitter.kicad_sch"
+
+[[project]]
+id = "space-resources-control"
+name = "Space Resources Control"
+ref = "origin/space-resources"
+dir = "hardware/SPACE-RESOURCES-CONTROL"
+schematic = "space-resources.kicad_sch"
+
+# Left out on purpose (2026-11-29): still work in progress, 3 of its 332 components have part numbers.
+[[project]]
+id = "power-distribution-board"
+name = "Power Distribution Board"
+ref = "origin/feat/pcb/compute_pdb"
+dir = "hardware/Power_distribution_board"
+schematic = "Revised_PDB.kicad_sch"
+enabled = false
+
+# Generic resistors and capacitors aren't worth tracking. Parts in these categories are dropped
+# unless they're marked `keep = true` below.
+[filter]
+skip_categories = ["Resistor", "Capacitor"]
+
+# Per-part settings, keyed by the part id the extractor gives it (shown in the viewer's URL as #part=<id>).
+# Any of: mozz_choice, class, category, mpn, manufacturer, description, datasheet, notes, skip, keep,
+# digikey = false (no DigiKey lookup: the part stays exactly as the schematic records it).
+# [parts.drv8874pwpr]
+# mozz_choice = true
+
+# Surge stopper / reverse-protection controller on space-resources-control.
+[parts.ltc4368cms-1-pbf]
+category = "Power"
+
+# Generic or base part numbers that match several DigiKey products. Kept as the schematics record
+# them (what was used), without DigiKey data. Decided 2026-11-29.
+[parts.2n7002]
+digikey = false
+
+[parts.si2371eds]
+digikey = false
+
+[parts.ina238]
+digikey = false
+
+[parts.smaj51ca]
+digikey = false
+
+# dc-motor-driver's 100 µF 35 V radial electrolytic (C1, C5, C9, C13, C17, C21): the one capacitor worth keeping.
+[parts.dk-732-8511]
+keep = true
+
+# ---------------------------------------------------------------- hand fixes
+# Corrections for schematic data that is wrong, or that the extractor can't read by itself. Data
+# that is only missing (MPNs, manufacturers) is left for the DigiKey API to fill in.
+# Each [[fix]] matches components by `when` (project + refs, and/or a DigiKey PN) and sets any of
+# mpn, manufacturer, digikey ("" clears it) or value. Schematics aren't touched:
+# docs/source-data-cleanup.md lists what to fix at the source someday. Once a schematic is fixed,
+# delete its [[fix]]; the extractor warns about fixes that no longer change anything.
+
+# CRX1 and CTX1 are the green and yellow LEDs (their Values say so, and space-resources-control uses
+# LTST-C190GKT for green too) but carry the red LED's MPN and DigiKey PN. The right DigiKey PNs are
+# left blank for the DigiKey API to find.
+[[fix]]
+when = { project = "smol-brain-board", refs = ["CRX1"] }
+mpn = "LTST-C190GKT"
+digikey = ""
+
+[[fix]]
+when = { project = "smol-brain-board", refs = ["CTX1"] }
+mpn = "LTST-C190KSKT"
+digikey = ""
+
+# The Value is the MPN, but the symbol is a generic connector, so the extractor can't tell.
+[[fix]]
+when = { project = "space-resources-control", refs = ["J2"] }
+mpn = "XT30PW-F"
+
+[[fix]]
+when = { project = "space-resources-control", refs = ["J3"] }
+mpn = "OQ0332510000G"

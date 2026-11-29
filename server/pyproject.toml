@@ -1,0 +1,26 @@
+[project]
+name = "recd"
+version = "0.1.0"
+description = "ROAR Electrical Components Database: web viewer and SQLite store"
+requires-python = ">=3.13"
+dependencies = [
+    "flask~=3.1",
+    "gunicorn~=27.0",
+    "pydantic~=2.14",
+]
+
+[project.scripts]
+recd = "recd.cli:main"
+
+[dependency-groups]
+dev = ["pytest~=9.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["recd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -139,7 +139,8 @@
     const qty = perBoard * state.sel.sets;
     const unit = unitPrice(p, qty);
     const stock = p.digikey?.stock;
-    return { id, p, perBoard, qty, unit, ext: unit == null ? null : unit * qty, short: stock == null || stock < qty };
+    // unknown stock (not fetched yet) isn't counted as short
+    return { id, p, perBoard, qty, unit, ext: unit == null ? null : unit * qty, short: stock != null && stock < qty };
   }
   function selSummary() {
     const lines = [...state.sel.lines].map(([id, q]) => selLine(id, q));
@@ -418,6 +419,7 @@
 
     el.body.innerHTML = html;
     el.empty.hidden = visible.length > 0;
+    el.empty.textContent = PARTS.length ? "No parts match these filters." : "No parts in the database yet.";
     el.count.textContent = plural(visible.length, "part") +
       (state.groupBy === "project" ? ` across ${plural(groupsShown.length, "project")}` : "");
     el.body.querySelectorAll("[data-indeterminate='true']").forEach(i => { i.indeterminate = true; });
@@ -571,7 +573,7 @@
       <div class="drawer-head">
         <div>
           <h2 id="drawer-title">${p.mozz_choice ? `<span class="mozz-mark" title="Mozz's choice">${esc(p.mpn)}</span>` : esc(p.mpn)}</h2>
-          <div class="mfr">${esc(p.manufacturer)} · <span class="type-tag">${esc(p.class)} › ${esc(p.category)}</span></div>
+          <div class="mfr">${p.manufacturer ? `${esc(p.manufacturer)} · ` : ""}<span class="type-tag">${esc(p.class)} › ${esc(p.category)}</span></div>
         </div>
         <button type="button" class="drawer-close" data-close aria-label="Close">×</button>
       </div>
@@ -596,14 +598,15 @@
       <dl class="kv">
         <dt>DigiKey PN</dt><dd class="mono">${esc(dk.pn)}</dd>
         <dt>Packaging</dt><dd>${esc(dk.packaging || "—")}</dd>
-        <dt>Stock</dt><dd class="${dk.stock > 0 ? "stock-ok" : "stock-none"}">${dk.stock > 0 ? int(dk.stock) + " available" : "Out of stock"}</dd>
+        <dt>Stock</dt>${dk.stock == null ? `<dd class="muted">Not fetched yet</dd>`
+          : `<dd class="${dk.stock > 0 ? "stock-ok" : "stock-none"}">${dk.stock > 0 ? int(dk.stock) + " available" : "Out of stock"}</dd>`}
         ${line ? `<dt>In your selection</dt><dd>${int(line.qty)} pcs → ${money(line.unit)} each, <strong>${total(line.ext)}</strong></dd>` : ""}
       </dl>
-      <table class="mini" style="margin-top:10px">
+      ${breaks ? `<table class="mini" style="margin-top:10px">
         <thead><tr><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Ext. price</th></tr></thead>
         <tbody>${breaks}</tbody>
-      </table>
-      <div class="sample-note">Fetched ${esc(new Date(dk.fetched_at).toLocaleString())}${DATA.sample ? " · sample values, not live DigiKey data" : ""}</div>` : ""}
+      </table>` : ""}
+      <div class="sample-note">${dk.fetched_at ? `Fetched ${esc(new Date(dk.fetched_at).toLocaleString())}` : dk.stock == null && !breaks ? "Stock and prices not fetched from DigiKey yet" : "Fetch date unknown"}${DATA.sample ? " · sample values, not live DigiKey data" : ""}</div>` : ""}
 
       <h3>Used in</h3>
       <table class="mini">
